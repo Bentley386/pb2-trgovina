@@ -50,20 +50,18 @@
 {% endif %}
 
 {% if user.is_authenticated and user != oglas.lastnik %}
-{% if oglas.aktiven %}
-<form action="{% url 'trgovina_app:oglas_kupi' %}" method="POST" style="display:inline">
-    {% csrf_token %}
-    <input type="hidden" name="oglas_id" value="{{ oglas.id }}">
-    <button class="button is-success">
-        {% if oglas.tip == 'K' %}
-        Prodaj
-        {% else %}
-        Kupi
-        {% endif %}
-    </button>
-</form>
-{% endif %}
-{% include "trgovina_app/priljubljen_gumb.html" %}
+<div class="akcije mt-5">
+    {% if oglas.aktiven %}
+    <form action="{% url 'trgovina_app:oglas_kupi' %}" method="POST">
+        {% csrf_token %}
+        <input type="hidden" name="oglas_id" value="{{ oglas.id }}">
+        <button class="button is-success">
+            {% if oglas.tip == 'K' %}Prodaj{% else %}Kupi{% endif %}
+        </button>
+    </form>
+    {% endif %}
+    {% include "trgovina_app/priljubljen_gumb.html" %}
+</div>
 {% endif %}
 
 {% endblock %}

@@ -38,18 +38,24 @@ def oglas_najnovejsi(request, stevilo):
 def oglas_poisci(request):
     poizvedba = request.GET.get('zacetek', '')
     tip = request.GET.get('tip', '')
+    kategorija = request.GET.get('kategorija', '')
     rezultat = []
-    if poizvedba or tip:
+    if poizvedba or tip or kategorija:
         rezultat = Oglas.objects.filter(aktiven=True)
         if poizvedba:
             rezultat = rezultat.filter(naslov__icontains=poizvedba)
         if tip:
             rezultat = rezultat.filter(tip=tip)
-        rezultat = rezultat[:100]
+        if kategorija:
+            # JOIN preko vmesne tabele povezave M:N med oglasom in kategorijo
+            rezultat = rezultat.filter(kategorije__id=kategorija)
+        rezultat = rezultat.prefetch_related('kategorije')[:100]
     kontekst = {
         'poizvedba': poizvedba,
         'tip': tip,
         'tipi': Oglas.TIPI_OGLASOV,
+        'kategorija': kategorija,
+        'kategorije': Kategorija.objects.all(),
         'rezultat': rezultat,
     }
     return render(request, 'trgovina_app/oglas_poisci.html', kontekst)

@@ -4,12 +4,14 @@
 
 {% block vsebina %}
 <h1 class="title">{{ stevilo }} najnovejših oglasov</h1>
-<ol>
+
+{% if seznam %}
+<div class="seznam">
     {% for oglas in seznam %}
-    <li>
-        <a href="{% url 'trgovina_app:oglas_podrobnosti' oglas.id %}">{{ oglas }}</a> &ndash; {{ oglas.cena }} €
-        {% include "trgovina_app/priljubljen_gumb.html" %}
-    </li>
+    {% include "trgovina_app/oglas_vrstica.html" %}
     {% endfor %}
-</ol>
+</div>
+{% else %}
+<p>Trenutno ni nobenega aktivnega oglasa.</p>
+{% endif %}
 {% endblock %}

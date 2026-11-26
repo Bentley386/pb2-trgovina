@@ -3,25 +3,26 @@
 {% block naslov %}Moji oglasi{% endblock %}
 
 {% block vsebina %}
-<h1 class="title">Moji oglasi</h1>
+<div class="level">
+    <div class="level-left">
+        <div class="level-item">
+            <h1 class="title">Moji oglasi</h1>
+        </div>
+    </div>
+    <div class="level-right">
+        <div class="level-item">
+            <a href="{% url 'trgovina_app:oglas_dodaj' %}" class="button is-success">Dodaj oglas</a>
+        </div>
+    </div>
+</div>
 
 {% if seznam %}
-<ul>
+<div class="seznam">
     {% for oglas in seznam %}
-    <li>
-        <a href="{% url 'trgovina_app:oglas_podrobnosti' oglas.id %}">{{ oglas }}</a>
-        &ndash; {{ oglas.cena }} €
-        {% if not oglas.aktiven %}
-        <span class="tag is-danger">Prodano</span>
-        {% else %}
-        <span class="tag is-success">Aktiven</span>
-        {% endif %}
-        <a href="{% url 'trgovina_app:oglas_uredi' oglas.id %}" class="button is-small is-primary">Uredi</a>
-    </li>
+    {% include "trgovina_app/oglas_vrstica.html" %}
     {% endfor %}
-</ul>
+</div>
 {% else %}
-<p>Še nisi objavila nobenega oglasa.</p>
-<a href="{% url 'trgovina_app:oglas_dodaj' %}" class="button is-success">Dodaj oglas</a>
+<p>Še nisi objavil/a nobenega oglasa.</p>
 {% endif %}
 {% endblock %}

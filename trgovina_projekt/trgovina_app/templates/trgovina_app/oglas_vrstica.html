@@ -1,0 +1,32 @@
+{# Ena vrstica seznama oglasov - uporabljena na vec straneh, da je izgled enoten. #}
+<div class="box">
+    <div class="level">
+        <div class="level-left">
+            <div class="level-item">
+                <div>
+                    <a class="is-size-5 has-text-weight-semibold"
+                       href="{% url 'trgovina_app:oglas_podrobnosti' oglas.id %}">{{ oglas.naslov }}</a>
+                    <div class="mt-2">
+                        <span class="tag {% if oglas.tip == 'K' %}is-info{% else %}is-success{% endif %} is-light">
+                            {{ oglas.get_tip_display }}
+                        </span>
+                        <span class="tag is-light">{{ oglas.cena }} &euro;</span>
+                        {% if not oglas.aktiven %}
+                        <span class="tag is-danger">Prodano</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="level-right">
+            <div class="level-item">
+                <div class="akcije">
+                    {% if user == oglas.lastnik %}
+                    <a href="{% url 'trgovina_app:oglas_uredi' oglas.id %}" class="button is-primary">Uredi</a>
+                    {% endif %}
+                    {% include "trgovina_app/priljubljen_gumb.html" %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

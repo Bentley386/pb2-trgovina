@@ -6,18 +6,11 @@
 <h1 class="title">Moji priljubljeni oglasi</h1>
 
 {% if seznam %}
-<ul>
+<div class="seznam">
     {% for oglas in seznam %}
-    <li>
-        <a href="{% url 'trgovina_app:oglas_podrobnosti' oglas.id %}">{{ oglas }}</a>
-        &ndash; {{ oglas.cena }} €
-        {% if not oglas.aktiven %}
-        <span class="tag is-danger">Prodano</span>
-        {% endif %}
-        {% include "trgovina_app/priljubljen_gumb.html" %}
-    </li>
+    {% include "trgovina_app/oglas_vrstica.html" %}
     {% endfor %}
-</ul>
+</div>
 {% else %}
 <p>Še nimaš priljubljenih oglasov.</p>
 {% endif %}

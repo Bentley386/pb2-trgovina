@@ -2,9 +2,19 @@
 
 {% block vsebina %}
 <h1 class="title">Pozdravljeni v spletni trgovini!</h1>
-<p>
-    <a href="{% url 'trgovina_app:oglas_najnovejsi' 10 %}">Poglej najnovejše oglase</a>
-    ali
-    <a href="{% url 'trgovina_app:oglas_poisci' %}">poišči, kar te zanima</a>.
-</p>
+<p class="subtitle">Oglasnik za nakup in prodajo &ndash; poglej, kaj je novega, ali poišči, kar te zanima.</p>
+
+<div class="akcije mt-5">
+    <a href="{% url 'trgovina_app:oglas_najnovejsi' 10 %}" class="button is-success is-medium">
+        Poglej najnovejše oglase
+    </a>
+    <a href="{% url 'trgovina_app:oglas_poisci' %}" class="button is-link is-medium">
+        Poišči, kar te zanima
+    </a>
+    {% if user.is_authenticated %}
+    <a href="{% url 'trgovina_app:oglas_dodaj' %}" class="button is-light is-medium">
+        Dodaj oglas
+    </a>
+    {% endif %}
+</div>
 {% endblock %}

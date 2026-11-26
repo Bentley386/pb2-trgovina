@@ -3,7 +3,9 @@
 {% block naslov %}Poišči oglase{% endblock %}
 
 {% block vsebina %}
-<form method="GET">
+<h1 class="title">Poišči oglase</h1>
+
+<form method="GET" class="box">
     <div class="field">
         <label class="label">Naslov oglasa vsebuje</label>
         <div class="control">
@@ -24,21 +26,34 @@
         </div>
     </div>
     <div class="field">
+        <label class="label">Kategorija</label>
         <div class="control">
+            <div class="select">
+                <select name="kategorija">
+                    <option value="" {% if not kategorija %}selected{% endif %}>Vse kategorije</option>
+                    {% for k in kategorije %}
+                    <option value="{{ k.id }}" {% if kategorija == k.id|stringformat:"s" %}selected{% endif %}>{{ k.naziv }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+        </div>
+    </div>
+    <div class="field mt-5">
+        <div class="akcije">
             <button class="button is-success">Išči</button>
+            <a href="{% url 'trgovina_app:oglas_poisci' %}" class="button is-light">Počisti</a>
         </div>
     </div>
 </form>
 
-<hr>
-
 {% if rezultat %}
-    <ol>
-        {% for oglas in rezultat %}
-            <li><a href="{% url 'trgovina_app:oglas_podrobnosti' oglas.id %}">{{ oglas }}</a> &ndash; {{ oglas.cena }} €</li>
-        {% endfor %}
-    </ol>
+<h2 class="subtitle mt-5">Rezultati iskanja</h2>
+<div class="seznam">
+    {% for oglas in rezultat %}
+    {% include "trgovina_app/oglas_vrstica.html" %}
+    {% endfor %}
+</div>
 {% elif poizvedba or tip %}
-    <p>Ni oglasov, ki bi ustrezali iskanju.</p>
+<p class="mt-5">Ni oglasov, ki bi ustrezali iskanju.</p>
 {% endif %}
 {% endblock %}
