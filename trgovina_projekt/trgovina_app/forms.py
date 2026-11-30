@@ -31,9 +31,10 @@ class OglasForm(BulmaFormMixin, ModelForm):
 
 
 class OglasUrediForm(OglasForm):
-    """Obrazec za urejanje - lastnik lahko tu oglas tudi ročno označi kot prodan."""
-    class Meta(OglasForm.Meta):
-        exclude = ['lastnik', 'ogledi', 'priljubljen_pri']
-        labels = {
-            "aktiven": "Oglas je še aktiven (odkljukaj, če je bil oglas prodan/kupljen)",
-        }
+    """
+    Obrazec za urejanje. Polja "aktiven" tu namenoma ni: ali je oglas še na voljo,
+    določa izključno obstoj uspešne transakcije (nakup oziroma preklic nakupa).
+    Tako je ta podatek zapisan samo na enem mestu in ne more postati neskladen.
+    Oglas brez kupca lastnik umakne tako, da ga izbriše.
+    """
+    pass

@@ -32,6 +32,10 @@ class Oglas(models.Model):
     kategorije = models.ManyToManyField(Kategorija, verbose_name="Kategorije, v katere spada oglas")
     priljubljen_pri = models.ManyToManyField(User, related_name="priljubljeni_oglasi", blank=True, verbose_name="Uporabniki, ki jim je oglas všeč")
 
+    def ima_sklenjen_posel(self):
+        """Ali ima oglas uspešno (nepreklicano) transakcijo."""
+        return self.transakcije.filter(status="A").exists()
+
     def besedilo_gumba(self):
         """Napis na gumbu za sklenitev posla: pri oglasu "Kupim" uporabnik prodaja."""
         return "Prodaj" if self.tip == "K" else "Kupi"
@@ -54,6 +58,12 @@ class Oglas(models.Model):
                 check=models.Q(cena__gte=0),
                 name="cena_oglasa_ni_negativna"
             )
+        ]
+        # Indeksi na stolpcih, po katerih najpogosteje filtriramo in urejamo.
+        # Brez njih mora baza pri vsakem iskanju pregledati celotno tabelo.
+        indexes = [
+            models.Index(fields=["aktiven", "-datum_cas"], name="oglas_aktiven_datum_idx"),
+            models.Index(fields=["tip"], name="oglas_tip_idx"),
         ]
         verbose_name_plural = "Oglasi"
 

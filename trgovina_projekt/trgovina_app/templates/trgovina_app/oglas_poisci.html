@@ -48,14 +48,42 @@
     </div>
 </form>
 
-{% if rezultat %}
-<h2 class="subtitle mt-5">Rezultati iskanja</h2>
+{% if stran %}
+<h2 class="subtitle mt-5">
+    Rezultati iskanja ({{ stran.paginator.count }})
+</h2>
+
 <div class="seznam">
-    {% for oglas in rezultat %}
+    {% for oglas in stran %}
     {% include "trgovina_app/oglas_vrstica.html" %}
     {% endfor %}
 </div>
-{% elif poizvedba or tip %}
+
+{% if stran.paginator.num_pages > 1 %}
+<nav class="pagination is-centered mt-5" role="navigation" aria-label="Strani">
+    {% if stran.has_previous %}
+    <a class="pagination-previous" href="?page={{ stran.previous_page_number }}&amp;{{ parametri }}">Prejšnja</a>
+    {% else %}
+    <span class="pagination-previous" disabled>Prejšnja</span>
+    {% endif %}
+
+    {% if stran.has_next %}
+    <a class="pagination-next" href="?page={{ stran.next_page_number }}&amp;{{ parametri }}">Naslednja</a>
+    {% else %}
+    <span class="pagination-next" disabled>Naslednja</span>
+    {% endif %}
+
+    <ul class="pagination-list">
+        <li>
+            <span class="pagination-link is-current">
+                Stran {{ stran.number }} od {{ stran.paginator.num_pages }}
+            </span>
+        </li>
+    </ul>
+</nav>
+{% endif %}
+
+{% elif iskano %}
 <p class="mt-5">Ni oglasov, ki bi ustrezali iskanju.</p>
 {% endif %}
 {% endblock %}

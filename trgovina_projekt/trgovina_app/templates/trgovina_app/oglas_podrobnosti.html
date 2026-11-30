@@ -10,7 +10,7 @@
         </div>
     </div>
     <div class="level-right">
-        {% if user == oglas.lastnik %}
+        {% if user == oglas.lastnik and not oglas.ima_sklenjen_posel %}
         <div class="level-item">
             <a href="{% url 'trgovina_app:oglas_uredi' oglas.pk %}" class="button is-primary">Uredi</a>
         </div>

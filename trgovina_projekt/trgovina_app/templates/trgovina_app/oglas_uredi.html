@@ -3,20 +3,23 @@
 {% block naslov %}Uredi oglas{% endblock %}
 
 {% block vsebina %}
-<form action="{% url 'trgovina_app:oglas_uredi' form.instance.pk %}" method="POST">
+<h1 class="title">Uredi oglas</h1>
+
+<form id="obrazec-uredi" action="{% url 'trgovina_app:oglas_uredi' form.instance.pk %}" method="POST">
     {% csrf_token %}
     {{ form }}
-    <div class="field is-grouped">
-        <p class="control">
-            <button class="button is-success">
-                Posodobi oglas
-            </button>
-        </p>
-        <p class="control">
-            <a href="{% url 'trgovina_app:oglas_podrobnosti' form.instance.pk %}" class="button is-light">
-                Prekliči
-            </a>
-        </p>
-    </div>
 </form>
+
+{# Locen obrazec za brisanje - obrazca se v HTML ne sme gnezditi enega v drugega. #}
+<form id="obrazec-izbrisi" action="{% url 'trgovina_app:oglas_izbrisi' form.instance.pk %}" method="POST"
+      onsubmit="return confirm('Res želiš izbrisati ta oglas? Tega ni mogoče razveljaviti.');">
+    {% csrf_token %}
+</form>
+
+{# Gumba se na obrazec sklicujeta prek atributa form, zato so lahko vsi trije v isti vrsti. #}
+<div class="akcije mt-5">
+    <button class="button is-success" form="obrazec-uredi">Posodobi oglas</button>
+    <button class="button is-danger" form="obrazec-izbrisi">Izbriši oglas</button>
+    <a href="{% url 'trgovina_app:oglas_podrobnosti' form.instance.pk %}" class="button is-light">Prekliči</a>
+</div>
 {% endblock %}

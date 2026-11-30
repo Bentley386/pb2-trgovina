@@ -26,6 +26,15 @@ Django aplikacija za oglasnik (kupim/prodajam), narejena pri predmetu Podatkovne
   poleg tega isto preverja še `MinValueValidator` v modelu
 - en oglas ima lahko največ **eno uspešno** transakcijo (`UniqueConstraint` s pogojem
   `status="A"`); po preklicu je oglas spet na voljo
+- indeksa na `(aktiven, datum_cas)` in `tip`, ker se po teh stolpcih najpogosteje
+  filtrira in ureja
+
+### Ali je oglas še na voljo
+
+Podatek je zapisan samo na enem mestu: polje `aktiven` spreminjata izključno sklenitev
+in preklic posla. Lastnik ga ne more nastavljati ročno, zato stanje oglasa in obstoj
+uspešne transakcije ne moreta postati neskladna. Oglas brez kupca lastnik umakne tako,
+da ga izbriše.
 
 ### Opomba o poimenovanju
 
@@ -64,11 +73,15 @@ Pozor: ta ukaz izbriše obstoječe oglase in kategorije preden ustvari nove.
 
 - pregled najnovejših oglasov
 - iskanje oglasov po naslovu, tipu (Kupim/Prodajam) in kategorijah; vsi trije pogoji so
-  neobvezni in se lahko poljubno kombinirajo, izbere se lahko več kategorij hkrati
+  neobvezni in se lahko poljubno kombinirajo, izbere se lahko več kategorij hkrati;
+  rezultati so razdeljeni na strani (`Paginator`)
 - dodajanje oglasa in urejanje **lastnih** oglasov (vsak prijavljen uporabnik);
   kategorije se izbirajo s kljukicami, vsaj ena je obvezna
-- ročna označitev oglasa kot prodanega (pri urejanju) ali preko sklenitve posla
-- sklenitev posla ("Kupi" oz. "Prodaj", odvisno od tipa oglasa) in preklic transakcije
+- brisanje lastnega oglasa (oglasa s transakcijo ni mogoče izbrisati, da se ohrani
+  zgodovina poslov)
+- sklenitev posla ("Kupi" oz. "Prodaj", odvisno od tipa oglasa) in preklic transakcije,
+  ki ga lahko opravita oba udeleženca
+- oglasa s sklenjenim poslom ni mogoče urejati; edina pot nazaj je preklic transakcije
 - označevanje oglasov kot priljubljenih ("Všeč mi je") in pregled seznama "Moji priljubljeni"
 - pregled lastnih objavljenih oglasov ("Moji oglasi"), razvrščenih po statusu
 - pregled vseh svojih transakcij ("Zgodovina transakcij"), z vidnim nasprotnim udeležencem

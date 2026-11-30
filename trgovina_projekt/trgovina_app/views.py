@@ -1,4 +1,5 @@
 from django.shortcuts import redirect, render, get_object_or_404
+from django.core.paginator import Paginator
 from django.db import transaction
 from django.http import HttpResponseNotAllowed
 from django.db.models import F, Q
@@ -43,8 +44,9 @@ def oglas_poisci(request):
     tip = request.GET.get('tip', '')
     # getlist, ker je lahko odkljukanih vec kategorij hkrati
     izbrane_kategorije = request.GET.getlist('kategorija')
-    rezultat = []
-    if poizvedba or tip or izbrane_kategorije:
+    rezultat = Oglas.objects.none()
+    iskano = bool(poizvedba or tip or izbrane_kategorije)
+    if iskano:
         rezultat = Oglas.objects.filter(aktiven=True)
         if poizvedba:
             rezultat = rezultat.filter(naslov__icontains=poizvedba)
@@ -55,14 +57,24 @@ def oglas_poisci(request):
             # od izbranih kategorij". distinct() odstrani podvojene vrstice, ki
             # jih JOIN vrne, kadar oglas ustreza vec izbranim kategorijam hkrati.
             rezultat = rezultat.filter(kategorije__id__in=izbrane_kategorije).distinct()
-        rezultat = rezultat.prefetch_related('kategorije')[:100]
+        rezultat = rezultat.prefetch_related('kategorije')
+
+    # Paginator poskrbi, da se iz baze prebere samo ena stran rezultatov.
+    stran = Paginator(rezultat, 10).get_page(request.GET.get('page')) if iskano else None
+
+    # Parametri iskanja brez "page" - da se pri menjavi strani ohranijo filtri.
+    parametri = request.GET.copy()
+    parametri.pop('page', None)
+
     kontekst = {
         'poizvedba': poizvedba,
         'tip': tip,
         'tipi': Oglas.TIPI_OGLASOV,
         'izbrane_kategorije': izbrane_kategorije,
         'kategorije': Kategorija.objects.all(),
-        'rezultat': rezultat,
+        'iskano': iskano,
+        'stran': stran,
+        'parametri': parametri.urlencode(),
     }
     return render(request, 'trgovina_app/oglas_poisci.html', kontekst)
 
@@ -184,6 +196,16 @@ def oglas_uredi(request, oglas_id):
     if oglas.lastnik != request.user:
         messages.error(request, "Urejaš lahko samo svoje oglase.")
         return redirect('trgovina_app:oglas_podrobnosti', oglas_id)
+    # Oglas s sklenjenim poslom se ne sme urejati: sicer bi ga lastnik lahko
+    # ponovno označil kot aktivnega, transakcija pa bi ostala uspešna.
+    # Edina pot nazaj je preklic transakcije, ki uskladi oboje.
+    if oglas.ima_sklenjen_posel():
+        messages.error(
+            request,
+            "Oglas ima sklenjen posel, zato ga ni mogoče urejati. "
+            "Če si želiš premisliti, transakcijo prekliči v Zgodovini transakcij."
+        )
+        return redirect('trgovina_app:oglas_podrobnosti', oglas_id)
     if request.method == "POST":
         form = OglasUrediForm(request.POST, instance=oglas)
         if form.is_valid():
@@ -194,6 +216,33 @@ def oglas_uredi(request, oglas_id):
         form = OglasUrediForm(instance=oglas)
     kontekst = {'form': form}
     return render(request, 'trgovina_app/oglas_uredi.html', kontekst)
+
+
+@login_required
+@transaction.atomic
+def oglas_izbrisi(request, oglas_id):
+    if request.method != 'POST':
+        return HttpResponseNotAllowed(['POST'])
+
+    oglas = get_object_or_404(Oglas, id=oglas_id)
+    if oglas.lastnik != request.user:
+        messages.error(request, "Brišeš lahko samo svoje oglase.")
+        return redirect('trgovina_app:oglas_podrobnosti', oglas_id)
+
+    # Brisanje oglasa bi zaradi on_delete=CASCADE pobrisalo tudi transakcije,
+    # s tem pa zgodovino poslov drugega uporabnika. Zato tega ne dovolimo.
+    if oglas.transakcije.exists():
+        messages.error(
+            request,
+            "Oglasa, ki ima transakcijo, ni mogoče izbrisati, "
+            "ker bi s tem izginila zgodovina poslov."
+        )
+        return redirect('trgovina_app:oglas_podrobnosti', oglas_id)
+
+    naslov = oglas.naslov
+    oglas.delete()
+    messages.success(request, f"Oglas \"{naslov}\" je bil izbrisan.")
+    return redirect('trgovina_app:moji_oglasi')
 
 
 @transaction.atomic
