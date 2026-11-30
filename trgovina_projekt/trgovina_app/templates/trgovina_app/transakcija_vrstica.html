@@ -1,0 +1,42 @@
+{# Ena transakcija v seznamu. #}
+<div class="box">
+    <div class="level">
+        <div class="level-left">
+            <div class="level-item">
+                <div>
+                    <a class="is-size-5 has-text-weight-semibold"
+                       href="{% url 'trgovina_app:oglas_podrobnosti' transakcija.oglas.id %}">{{ transakcija.oglas.naslov }}</a>
+
+                    <div class="mt-2">
+                        {% if transakcija.status == 'P' %}
+                        <span class="tag is-danger">{{ transakcija.get_status_display }}</span>
+                        {% else %}
+                        <span class="tag is-success">{{ transakcija.get_status_display }}</span>
+                        {% endif %}
+                        <span class="tag is-light">{{ transakcija.cena }} &euro;</span>
+                        <span class="tag is-light">{{ transakcija.datum_cas|date:"j. n. Y, H:i" }}</span>
+                    </div>
+
+                    <p class="is-size-7 has-text-grey mt-2">
+                        Lastnik oglasa: <strong>{{ transakcija.oglas.lastnik }}</strong>
+                        &middot;
+                        Stranka: <strong>{{ transakcija.nelastnik }}</strong>
+                    </p>
+                </div>
+            </div>
+        </div>
+        <div class="level-right">
+            <div class="level-item">
+                <div class="akcije">
+                    {% if transakcija.status != 'P' %}
+                    <form action="{% url 'trgovina_app:transakcija_preklici' %}" method="POST">
+                        {% csrf_token %}
+                        <input type="hidden" name="transakcija_id" value="{{ transakcija.id }}">
+                        <button class="button is-danger">Prekliči</button>
+                    </form>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

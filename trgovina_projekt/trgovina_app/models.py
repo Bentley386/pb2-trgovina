@@ -32,6 +32,18 @@ class Oglas(models.Model):
     kategorije = models.ManyToManyField(Kategorija, verbose_name="Kategorije, v katere spada oglas")
     priljubljen_pri = models.ManyToManyField(User, related_name="priljubljeni_oglasi", blank=True, verbose_name="Uporabniki, ki jim je oglas všeč")
 
+    def besedilo_gumba(self):
+        """Napis na gumbu za sklenitev posla: pri oglasu "Kupim" uporabnik prodaja."""
+        return "Prodaj" if self.tip == "K" else "Kupi"
+
+    def glagol(self):
+        """Isti glagol v nedolocniku - za sporocila uporabniku."""
+        return "prodati" if self.tip == "K" else "kupiti"
+
+    def zakljucek(self):
+        """Oznaka za zakljucen (neaktiven) oglas."""
+        return "Kupljeno" if self.tip == "K" else "Prodano"
+
     def __str__(self):
         return f"{self.get_tip_display()}: {self.naslov}"
 
@@ -49,7 +61,7 @@ class Oglas(models.Model):
 class Transakcija(models.Model):
 
     STATUS = {
-        "A" : "Aktivna",
+        "A" : "Uspešna",
         "P" : "Preklicana"
     }
 

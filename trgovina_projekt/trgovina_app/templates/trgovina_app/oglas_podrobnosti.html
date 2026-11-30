@@ -23,7 +23,7 @@
         {{ oglas.get_tip_display }}
     </span>
     {% if not oglas.aktiven %}
-    <span class="tag is-danger">Prodano</span>
+    <span class="tag is-danger">{{ oglas.zakljucek }}</span>
     {% endif %}
 </div>
 
@@ -56,7 +56,7 @@
         {% csrf_token %}
         <input type="hidden" name="oglas_id" value="{{ oglas.id }}">
         <button class="button is-success">
-            {% if oglas.tip == 'K' %}Prodaj{% else %}Kupi{% endif %}
+            {{ oglas.besedilo_gumba }}
         </button>
     </form>
     {% endif %}

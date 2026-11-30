@@ -26,15 +26,17 @@
         </div>
     </div>
     <div class="field">
-        <label class="label">Kategorija</label>
+        <label class="label">Kategorije</label>
+        <p class="help mb-2">Odkljukaj eno ali več; če ne odkljukaš nobene, se išče po vseh.</p>
         <div class="control">
-            <div class="select">
-                <select name="kategorija">
-                    <option value="" {% if not kategorija %}selected{% endif %}>Vse kategorije</option>
-                    {% for k in kategorije %}
-                    <option value="{{ k.id }}" {% if kategorija == k.id|stringformat:"s" %}selected{% endif %}>{{ k.naziv }}</option>
-                    {% endfor %}
-                </select>
+            <div class="kljukice">
+                {% for k in kategorije %}
+                <label class="checkbox">
+                    <input type="checkbox" name="kategorija" value="{{ k.id }}"
+                           {% if k.id|stringformat:"s" in izbrane_kategorije %}checked{% endif %}>
+                    {{ k.naziv }}
+                </label>
+                {% endfor %}
             </div>
         </div>
     </div>

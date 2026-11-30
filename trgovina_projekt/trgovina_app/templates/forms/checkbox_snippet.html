@@ -1,0 +1,12 @@
+{# Kljukice za izbiro vec vrednosti hkrati (npr. kategorije oglasa). #}
+<div class="kljukice">
+    {% for group, options, index in widget.optgroups %}
+        {% for option in options %}
+        <label class="checkbox">
+            <input type="checkbox" name="{{ option.name }}" value="{{ option.value|stringformat:'s' }}"
+                   id="{{ option.attrs.id }}" {% if option.selected %}checked{% endif %}>
+            {{ option.label }}
+        </label>
+        {% endfor %}
+    {% endfor %}
+</div>

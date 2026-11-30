@@ -28,6 +28,25 @@
             .seznam .box:last-child {
                 margin-bottom: 0;
             }
+            /* Brez puscic za povecevanje/zmanjsevanje pri stevilskih poljih (npr. cena) */
+            input[type="number"]::-webkit-outer-spin-button,
+            input[type="number"]::-webkit-inner-spin-button {
+                -webkit-appearance: none;
+                margin: 0;
+            }
+            input[type="number"] {
+                -moz-appearance: textfield;
+                appearance: textfield;
+            }
+            /* Kljukice (npr. kategorije): v vrsto, z enakimi razmiki */
+            .kljukice {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 0.5rem 1.5rem;
+            }
+            .kljukice input[type="checkbox"] {
+                margin-right: 0.35rem;
+            }
         </style>
         <script>
             document.addEventListener('DOMContentLoaded', () => {
@@ -72,7 +91,7 @@
                                 Moji priljubljeni
                             </a>
                             <a href="{% url 'trgovina_app:moje_transakcije' %}" class="navbar-item">
-                                Moje transakcije
+                                Zgodovina transakcij
                             </a>
                             {% endif %}
                         </div>

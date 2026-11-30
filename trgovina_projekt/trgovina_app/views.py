@@ -24,7 +24,10 @@ def oglas_podrobnosti(request, oglas_id):
 
 @login_required
 def moji_oglasi(request):
-    oglasi = Oglas.objects.filter(lastnik=request.user).order_by('-datum_cas')
+    # Najprej aktivni oglasi (aktiven=True), znotraj vsake skupine najnovejsi najprej.
+    oglasi = (Oglas.objects
+              .filter(lastnik=request.user)
+              .order_by('-aktiven', '-datum_cas'))
     kontekst = {'seznam': oglasi}
     return render(request, 'trgovina_app/moji_oglasi.html', kontekst)
 
@@ -38,23 +41,26 @@ def oglas_najnovejsi(request, stevilo):
 def oglas_poisci(request):
     poizvedba = request.GET.get('zacetek', '')
     tip = request.GET.get('tip', '')
-    kategorija = request.GET.get('kategorija', '')
+    # getlist, ker je lahko odkljukanih vec kategorij hkrati
+    izbrane_kategorije = request.GET.getlist('kategorija')
     rezultat = []
-    if poizvedba or tip or kategorija:
+    if poizvedba or tip or izbrane_kategorije:
         rezultat = Oglas.objects.filter(aktiven=True)
         if poizvedba:
             rezultat = rezultat.filter(naslov__icontains=poizvedba)
         if tip:
             rezultat = rezultat.filter(tip=tip)
-        if kategorija:
-            # JOIN preko vmesne tabele povezave M:N med oglasom in kategorijo
-            rezultat = rezultat.filter(kategorije__id=kategorija)
+        if izbrane_kategorije:
+            # JOIN preko vmesne tabele povezave M:N; "__in" pomeni "v katerikoli
+            # od izbranih kategorij". distinct() odstrani podvojene vrstice, ki
+            # jih JOIN vrne, kadar oglas ustreza vec izbranim kategorijam hkrati.
+            rezultat = rezultat.filter(kategorije__id__in=izbrane_kategorije).distinct()
         rezultat = rezultat.prefetch_related('kategorije')[:100]
     kontekst = {
         'poizvedba': poizvedba,
         'tip': tip,
         'tipi': Oglas.TIPI_OGLASOV,
-        'kategorija': kategorija,
+        'izbrane_kategorije': izbrane_kategorije,
         'kategorije': Kategorija.objects.all(),
         'rezultat': rezultat,
     }
@@ -70,7 +76,7 @@ def oglas_kupi(request):
         user = request.user
 
         if oglas.lastnik == user:
-            messages.error(request, "Svojega oglasa ne moreš kupiti.")
+            messages.error(request, f"Svojega oglasa ne moreš {oglas.glagol()}.")
             return redirect('trgovina_app:oglas_podrobnosti', oglas_id)
 
         if not oglas.aktiven:
@@ -88,9 +94,13 @@ def oglas_kupi(request):
 
 @login_required
 def moje_transakcije(request):
-    transakcije = Transakcija.objects.filter(
-        Q(nelastnik=request.user) | Q(oglas__lastnik=request.user)
-    ).order_by('-datum_cas')
+    # Najprej uspešne ("A"), nato preklicane ("P"), znotraj vsake skupine najnovejše.
+    # select_related naloži oglas, njegovega lastnika in stranko v isti poizvedbi
+    # (sicer bi se za vsako transakcijo sprožile dodatne poizvedbe - problem N+1).
+    transakcije = (Transakcija.objects
+                   .filter(Q(nelastnik=request.user) | Q(oglas__lastnik=request.user))
+                   .select_related('oglas', 'oglas__lastnik', 'nelastnik')
+                   .order_by('status', '-datum_cas'))
     kontekst = {'seznam': transakcije}
     return render(request, 'trgovina_app/moje_transakcije.html', kontekst)
 

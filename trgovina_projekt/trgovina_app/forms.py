@@ -1,4 +1,5 @@
-from django.forms import ModelForm, TextInput, NumberInput, Select, Textarea
+from django.forms import (ModelForm, TextInput, NumberInput, Select, Textarea,
+                          CheckboxSelectMultiple)
 from .models import Oglas
 
 
@@ -12,6 +13,8 @@ class BulmaFormMixin:
                 field.widget.attrs.update({'class': 'input'})
             elif isinstance(field.widget, Textarea):
                 field.widget.attrs.update({'class': 'textarea'})
+            elif isinstance(field.widget, CheckboxSelectMultiple):
+                field.widget.template_name = "forms/checkbox_snippet.html"
             elif isinstance(field.widget, Select):
                 field.widget.template_name = "forms/select_snippet.html"
 
@@ -22,7 +25,8 @@ class OglasForm(BulmaFormMixin, ModelForm):
         model = Oglas
         exclude = ['lastnik', 'ogledi', 'aktiven', 'priljubljen_pri']
         widgets = {
-            "opis": Textarea()
+            "opis": Textarea(),
+            "kategorije": CheckboxSelectMultiple(),
         }
 
 
