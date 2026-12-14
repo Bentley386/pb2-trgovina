@@ -11,6 +11,19 @@ from .models import Oglas, Kategorija, Transakcija
 from .forms import OglasForm, OglasUrediForm
 
 
+def priljubljeni_ids(uporabnik):
+    """
+    ID-ji oglasov, ki so uporabniku všeč, kot množica.
+
+    Pomembno za učinkovitost: to je ENA poizvedba za celoten seznam oglasov.
+    Prej je predloga za vsak oglas posebej vprašala bazo, ali je priljubljen,
+    kar pri 50 oglasih pomeni 50 poizvedb (problem N+1).
+    """
+    if not uporabnik.is_authenticated:
+        return set()
+    return set(uporabnik.priljubljeni_oglasi.values_list('id', flat=True))
+
+
 def index(request):
     return render(request, 'trgovina_app/index.html', {})
 
@@ -19,7 +32,7 @@ def oglas_podrobnosti(request, oglas_id):
     oglas = get_object_or_404(Oglas, id=oglas_id)
     Oglas.objects.filter(id=oglas_id).update(ogledi=F('ogledi') + 1)
     oglas.refresh_from_db()
-    kontekst = {'oglas': oglas}
+    kontekst = {'oglas': oglas, 'priljubljeni': priljubljeni_ids(request.user)}
     return render(request, 'trgovina_app/oglas_podrobnosti.html', kontekst)
 
 
@@ -29,13 +42,17 @@ def moji_oglasi(request):
     oglasi = (Oglas.objects
               .filter(lastnik=request.user)
               .order_by('-aktiven', '-datum_cas'))
-    kontekst = {'seznam': oglasi}
+    kontekst = {'seznam': oglasi, 'priljubljeni': priljubljeni_ids(request.user)}
     return render(request, 'trgovina_app/moji_oglasi.html', kontekst)
 
 
 def oglas_najnovejsi(request, stevilo):
     najnovejsi = Oglas.objects.filter(aktiven=True).order_by('-datum_cas')[:stevilo]
-    kontekst = {'seznam': najnovejsi, 'stevilo': stevilo}
+    kontekst = {
+        'seznam': najnovejsi,
+        'stevilo': stevilo,
+        'priljubljeni': priljubljeni_ids(request.user),
+    }
     return render(request, 'trgovina_app/oglas_najnovejsi.html', kontekst)
 
 
@@ -75,13 +92,14 @@ def oglas_poisci(request):
         'iskano': iskano,
         'stran': stran,
         'parametri': parametri.urlencode(),
+        'priljubljeni': priljubljeni_ids(request.user),
     }
     return render(request, 'trgovina_app/oglas_poisci.html', kontekst)
 
 
 @login_required
 @transaction.atomic
-def oglas_kupi(request):
+def oglas_skleni_posel(request):
     if request.method == 'POST':
         oglas_id = request.POST.get('oglas_id', -1)
         oglas = get_object_or_404(Oglas, id=oglas_id)
@@ -94,7 +112,7 @@ def oglas_kupi(request):
         if not oglas.aktiven:
             messages.error(request, "Oglas ni več aktiven.")
         else:
-            Transakcija.objects.create(oglas=oglas, nelastnik=user, cena=oglas.cena)
+            Transakcija.objects.create(oglas=oglas, stranka=user, cena=oglas.cena)
             oglas.aktiven = False
             oglas.save()
             messages.success(request, "Transakcija je bila uspešno zabeležena!")
@@ -110,8 +128,8 @@ def moje_transakcije(request):
     # select_related naloži oglas, njegovega lastnika in stranko v isti poizvedbi
     # (sicer bi se za vsako transakcijo sprožile dodatne poizvedbe - problem N+1).
     transakcije = (Transakcija.objects
-                   .filter(Q(nelastnik=request.user) | Q(oglas__lastnik=request.user))
-                   .select_related('oglas', 'oglas__lastnik', 'nelastnik')
+                   .filter(Q(stranka=request.user) | Q(oglas__lastnik=request.user))
+                   .select_related('oglas', 'oglas__lastnik', 'stranka')
                    .order_by('status', '-datum_cas'))
     kontekst = {'seznam': transakcije}
     return render(request, 'trgovina_app/moje_transakcije.html', kontekst)
@@ -125,7 +143,7 @@ def transakcija_preklici(request):
         transakcija = get_object_or_404(Transakcija, id=transakcija_id)
         user = request.user
 
-        if user != transakcija.nelastnik and user != transakcija.oglas.lastnik:
+        if user != transakcija.stranka and user != transakcija.oglas.lastnik:
             messages.error(request, "Prekličeš lahko samo svoje transakcije.")
         elif transakcija.status == "P":
             messages.error(request, "Transakcija je že preklicana.")
@@ -167,7 +185,7 @@ def oglas_priljubljen(request):
 @login_required
 def moji_priljubljeni(request):
     oglasi = request.user.priljubljeni_oglasi.all().order_by('-datum_cas')
-    kontekst = {'seznam': oglasi}
+    kontekst = {'seznam': oglasi, 'priljubljeni': priljubljeni_ids(request.user)}
     return render(request, 'trgovina_app/moji_priljubljeni.html', kontekst)
 
 
@@ -229,13 +247,14 @@ def oglas_izbrisi(request, oglas_id):
         messages.error(request, "Brišeš lahko samo svoje oglase.")
         return redirect('trgovina_app:oglas_podrobnosti', oglas_id)
 
-    # Brisanje oglasa bi zaradi on_delete=CASCADE pobrisalo tudi transakcije,
-    # s tem pa zgodovino poslov drugega uporabnika. Zato tega ne dovolimo.
-    if oglas.transakcije.exists():
+    # Brisanje oglasa bi zaradi on_delete=CASCADE pobrisalo tudi transakcije.
+    # Zato ga prepovemo, dokler posel velja. Preklicane transakcije brisanja ne
+    # zadrzujejo - sicer oglasa po prvem preklicu ne bi bilo mogoce vec izbrisati.
+    if oglas.transakcije.filter(status="A").exists():
         messages.error(
             request,
-            "Oglasa, ki ima transakcijo, ni mogoče izbrisati, "
-            "ker bi s tem izginila zgodovina poslov."
+            "Oglasa s sklenjenim poslom ni mogoče izbrisati. "
+            "Če si želiš premisliti, transakcijo prekliči v Zgodovini transakcij."
         )
         return redirect('trgovina_app:oglas_podrobnosti', oglas_id)
 

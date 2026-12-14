@@ -1,5 +1,4 @@
 {% extends "trgovina_app/osnova.html" %}
-{% load trgovina_app_extras %}
 {% block naslov %}{{ oglas.naslov }}{% endblock %}
 
 {% block vsebina %}
@@ -10,7 +9,7 @@
         </div>
     </div>
     <div class="level-right">
-        {% if user == oglas.lastnik and not oglas.ima_sklenjen_posel %}
+        {% if user.id == oglas.lastnik_id and oglas.aktiven %}
         <div class="level-item">
             <a href="{% url 'trgovina_app:oglas_uredi' oglas.pk %}" class="button is-primary">Uredi</a>
         </div>
@@ -49,10 +48,10 @@
 </div>
 {% endif %}
 
-{% if user.is_authenticated and user != oglas.lastnik %}
+{% if user.is_authenticated and user.id != oglas.lastnik_id %}
 <div class="akcije mt-5">
     {% if oglas.aktiven %}
-    <form action="{% url 'trgovina_app:oglas_kupi' %}" method="POST">
+    <form action="{% url 'trgovina_app:oglas_skleni_posel' %}" method="POST">
         {% csrf_token %}
         <input type="hidden" name="oglas_id" value="{{ oglas.id }}">
         <button class="button is-success">

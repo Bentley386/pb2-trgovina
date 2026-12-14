@@ -1,10 +1,9 @@
-{% load trgovina_app_extras %}
-{% if user.is_authenticated and user != oglas.lastnik %}
+{% if user.is_authenticated and user.id != oglas.lastnik_id %}
 <form action="{% url 'trgovina_app:oglas_priljubljen' %}" method="POST">
     {% csrf_token %}
     <input type="hidden" name="oglas_id" value="{{ oglas.id }}">
     <input type="hidden" name="next" value="{{ request.get_full_path }}">
-    {% if user|je_priljubljen:oglas %}
+    {% if oglas.id in priljubljeni %}
     <button class="button is-danger" title="Odstrani iz priljubljenih">Ni mi vše&#269;</button>
     {% else %}
     <button class="button is-light" title="Dodaj med priljubljene">Vše&#269; mi je</button>

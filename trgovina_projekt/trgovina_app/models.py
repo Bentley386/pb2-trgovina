@@ -76,13 +76,13 @@ class Transakcija(models.Model):
     }
 
     oglas = models.ForeignKey(Oglas, on_delete=models.CASCADE, related_name="transakcije", verbose_name="Oglas")
-    nelastnik = models.ForeignKey(User, on_delete=models.CASCADE, related_name="nakupi", verbose_name="Nelastnik")
+    stranka = models.ForeignKey(User, on_delete=models.CASCADE, related_name="transakcije", verbose_name="Stranka")
     cena = models.DecimalField(max_digits=10, decimal_places=2, validators=[MinValueValidator(0)], verbose_name="Dogovorjena cena")
     datum_cas = models.DateTimeField(auto_now_add=True, verbose_name="Datum in čas transakcije")
     status = models.CharField(max_length=1, choices=STATUS.items(), default="A", verbose_name="Status transakcije")
 
     def __str__(self):
-        return f"Transakcija za \"{self.oglas.naslov}\" med {self.oglas.lastnik} in {self.nelastnik} "
+        return f"Transakcija za \"{self.oglas.naslov}\" med {self.oglas.lastnik} in {self.stranka}"
 
     class Meta:
         ordering = ["-datum_cas"]
