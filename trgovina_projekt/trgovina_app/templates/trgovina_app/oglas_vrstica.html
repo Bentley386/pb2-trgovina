@@ -21,7 +21,7 @@
         <div class="level-right">
             <div class="level-item">
                 <div class="akcije">
-                    {% if user.id == oglas.lastnik_id and oglas.aktiven %}
+                    {% if oglas.aktiven and user.id == oglas.lastnik_id or oglas.aktiven and perms.trgovina_app.change_oglas %}
                     <a href="{% url 'trgovina_app:oglas_uredi' oglas.id %}" class="button is-primary">Uredi</a>
                     {% endif %}
                     {% include "trgovina_app/priljubljen_gumb.html" %}

@@ -6,7 +6,7 @@ from django.db.models import F, Q
 from django.contrib import messages
 from django.contrib.auth import login
 from django.contrib.auth.forms import UserCreationForm
-from django.contrib.auth.decorators import login_required, permission_required
+from django.contrib.auth.decorators import login_required
 from .models import Oglas, Kategorija, Transakcija
 from .forms import OglasForm, OglasUrediForm
 
@@ -42,7 +42,9 @@ def moji_oglasi(request):
     oglasi = (Oglas.objects
               .filter(lastnik=request.user)
               .order_by('-aktiven', '-datum_cas'))
-    kontekst = {'seznam': oglasi, 'priljubljeni': priljubljeni_ids(request.user)}
+    # Priljubljenih tu ne beremo: vsi oglasi so uporabnikovi lastni,
+    # zato se gumb "Všeč mi je" na tej strani nikoli ne prikaže.
+    kontekst = {'seznam': oglasi}
     return render(request, 'trgovina_app/moji_oglasi.html', kontekst)
 
 
@@ -127,11 +129,21 @@ def moje_transakcije(request):
     # Najprej uspešne ("A"), nato preklicane ("P"), znotraj vsake skupine najnovejše.
     # select_related naloži oglas, njegovega lastnika in stranko v isti poizvedbi
     # (sicer bi se za vsako transakcijo sprožile dodatne poizvedbe - problem N+1).
-    transakcije = (Transakcija.objects
-                   .filter(Q(stranka=request.user) | Q(oglas__lastnik=request.user))
-                   .select_related('oglas', 'oglas__lastnik', 'stranka')
-                   .order_by('status', '-datum_cas'))
-    kontekst = {'seznam': transakcije}
+    # Skrbnik s pravico "view_transakcija" lahko pogleda transakcije vseh
+    # uporabnikov, navaden uporabnik pa samo tiste, v katerih je udeležen.
+    sme_vse = request.user.has_perm("trgovina_app.view_transakcija")
+    vse = sme_vse and request.GET.get('vse') == '1'
+
+    transakcije = Transakcija.objects.select_related(
+        'oglas', 'oglas__lastnik', 'stranka'
+    )
+    if not vse:
+        transakcije = transakcije.filter(
+            Q(stranka=request.user) | Q(oglas__lastnik=request.user)
+        )
+    transakcije = transakcije.order_by('status', '-datum_cas')
+
+    kontekst = {'seznam': transakcije, 'sme_vse': sme_vse, 'vse': vse}
     return render(request, 'trgovina_app/moje_transakcije.html', kontekst)
 
 
@@ -211,7 +223,9 @@ def oglas_dodaj(request):
 @transaction.atomic
 def oglas_uredi(request, oglas_id):
     oglas = get_object_or_404(Oglas, id=oglas_id)
-    if oglas.lastnik != request.user:
+    # Urejati sme lastnik, poleg njega pa skrbnik s pravico "change_oglas".
+    # Pravice add/change/delete/view ustvari Django za vsak model samodejno.
+    if oglas.lastnik != request.user and not request.user.has_perm("trgovina_app.change_oglas"):
         messages.error(request, "Urejaš lahko samo svoje oglase.")
         return redirect('trgovina_app:oglas_podrobnosti', oglas_id)
     # Oglas s sklenjenim poslom se ne sme urejati: sicer bi ga lastnik lahko
@@ -243,7 +257,7 @@ def oglas_izbrisi(request, oglas_id):
         return HttpResponseNotAllowed(['POST'])
 
     oglas = get_object_or_404(Oglas, id=oglas_id)
-    if oglas.lastnik != request.user:
+    if oglas.lastnik != request.user and not request.user.has_perm("trgovina_app.delete_oglas"):
         messages.error(request, "Brišeš lahko samo svoje oglase.")
         return redirect('trgovina_app:oglas_podrobnosti', oglas_id)
 

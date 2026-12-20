@@ -3,7 +3,17 @@
 {% block naslov %}Zgodovina transakcij{% endblock %}
 
 {% block vsebina %}
-<h1 class="title">Zgodovina transakcij</h1>
+<h1 class="title">{% if vse %}Vse transakcije{% else %}Zgodovina transakcij{% endif %}</h1>
+
+{% if sme_vse %}
+{# Prikaze se samo uporabniku s pravico view_transakcija (npr. skrbniku). #}
+<div class="akcije mb-5">
+    <a href="{% url 'trgovina_app:moje_transakcije' %}"
+       class="button {% if vse %}is-light{% else %}is-link{% endif %}">Moje transakcije</a>
+    <a href="{% url 'trgovina_app:moje_transakcije' %}?vse=1"
+       class="button {% if vse %}is-link{% else %}is-light{% endif %}">Transakcije vseh uporabnikov</a>
+</div>
+{% endif %}
 
 {% if seznam %}
 <div class="seznam">
@@ -12,6 +22,6 @@
     {% endfor %}
 </div>
 {% else %}
-<p>Nimaš še nobene transakcije.</p>
+<p>{% if vse %}V bazi ni nobene transakcije.{% else %}Nimaš še nobene transakcije.{% endif %}</p>
 {% endif %}
 {% endblock %}
