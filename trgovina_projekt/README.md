@@ -20,6 +20,10 @@ Django aplikacija za oglasnik (kupim/prodajam), narejena pri predmetu Podatkovne
 - **Transakcija**: zabeleži sklenjen posel za oglas – `stranka` (tisti, ki se je na
   oglas odzval), cena, datum in `status` (Uspešna / Preklicana)
 
+![Shema podatkovnega modela](model.svg)
+
+Djangov `User` je narisan s črtkano črto, ker ga nismo pisali sami – pride z Djangom.
+
 ### Tabele v bazi
 
 Modeli so trije, tabel pa je pet: vsaka povezava več na več potrebuje svojo **vmesno

@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 620" width="780" height="620" font-family="Segoe UI, Helvetica, Arial, sans-serif">
+  <rect x="0" y="0" width="780" height="620" fill="#ffffff"/>
+  <text x="24" y="34" font-size="17" font-weight="600" fill="#1c1a17">Podatkovni model</text>
+  <text x="24" y="54" font-size="12.5" fill="#6b645c">1 : N pomeni ena na vec, M : N pomeni vec na vec (potrebuje vmesno tabelo)</text>
+
+  <!-- povezave -->
+  <line x1="196" y1="305" x2="286" y2="305" stroke="#1c1a17" stroke-width="1.6" opacity="0.45"/>
+  <text x="241" y="296" font-size="12.5" font-weight="600" fill="#1c1a17" text-anchor="middle">M : N</text>
+
+  <line x1="516" y1="275" x2="606" y2="142" stroke="#1c1a17" stroke-width="1.6" opacity="0.45"/>
+  <text x="584" y="214" font-size="12.5" font-weight="600" fill="#1c1a17" text-anchor="middle">N : 1</text>
+  <text x="584" y="229" font-size="11.5" fill="#6b645c" text-anchor="middle">lastnik</text>
+
+  <line x1="516" y1="350" x2="682" y2="142" stroke="#1c1a17" stroke-width="1.6" opacity="0.45"/>
+  <text x="634" y="276" font-size="12.5" font-weight="600" fill="#1c1a17" text-anchor="middle">M : N</text>
+  <text x="634" y="291" font-size="11.5" fill="#6b645c" text-anchor="middle">priljubljen_pri</text>
+
+  <line x1="401" y1="420" x2="401" y2="480" stroke="#1c1a17" stroke-width="1.6" opacity="0.45"/>
+  <text x="413" y="445" font-size="12.5" font-weight="600" fill="#1c1a17">1 : N</text>
+  <text x="413" y="460" font-size="11.5" fill="#6b645c">najvec ena uspesna</text>
+
+  <line x1="516" y1="515" x2="732" y2="142" stroke="#1c1a17" stroke-width="1.6" opacity="0.45"/>
+  <text x="668" y="372" font-size="12.5" font-weight="600" fill="#1c1a17" text-anchor="middle">N : 1</text>
+  <text x="668" y="387" font-size="11.5" fill="#6b645c" text-anchor="middle">stranka</text>
+
+  <!-- Kategorija -->
+  <rect x="26" y="270" width="170" height="70" rx="6" fill="#ffffff" stroke="#7a3b2e" stroke-width="2"/>
+  <text x="42" y="297" font-size="15" font-weight="600" fill="#1c1a17">Kategorija</text>
+  <text x="42" y="321" font-size="12.5" font-family="Consolas, Menlo, monospace" fill="#6b645c">naziv</text>
+
+  <!-- Oglas -->
+  <rect x="286" y="235" width="230" height="185" rx="6" fill="#ffffff" stroke="#7a3b2e" stroke-width="2"/>
+  <text x="302" y="263" font-size="15" font-weight="600" fill="#1c1a17">Oglas</text>
+  <text x="302" y="288" font-size="12.5" font-family="Consolas, Menlo, monospace" fill="#6b645c">naslov</text>
+  <text x="302" y="308" font-size="12.5" font-family="Consolas, Menlo, monospace" fill="#6b645c">opis</text>
+  <text x="302" y="328" font-size="12.5" font-family="Consolas, Menlo, monospace" fill="#6b645c">cena</text>
+  <text x="302" y="348" font-size="12.5" font-family="Consolas, Menlo, monospace" fill="#6b645c">tip (Kupim / Prodajam)</text>
+  <text x="302" y="368" font-size="12.5" font-family="Consolas, Menlo, monospace" fill="#6b645c">datum_cas</text>
+  <text x="302" y="388" font-size="12.5" font-family="Consolas, Menlo, monospace" fill="#6b645c">ogledi</text>
+  <text x="302" y="408" font-size="12.5" font-family="Consolas, Menlo, monospace" fill="#6b645c">aktiven</text>
+
+  <!-- User -->
+  <rect x="576" y="62" width="176" height="80" rx="6" fill="#ffffff" stroke="#6b645c" stroke-width="2" stroke-dasharray="5 4"/>
+  <text x="592" y="90" font-size="15" font-weight="600" fill="#1c1a17">User</text>
+  <text x="632" y="90" font-size="11.5" fill="#6b645c">(Djangov)</text>
+  <text x="592" y="114" font-size="12.5" font-family="Consolas, Menlo, monospace" fill="#6b645c">username</text>
+  <text x="592" y="132" font-size="12.5" font-family="Consolas, Menlo, monospace" fill="#6b645c">geslo</text>
+
+  <!-- Transakcija -->
+  <rect x="286" y="480" width="230" height="110" rx="6" fill="#ffffff" stroke="#7a3b2e" stroke-width="2"/>
+  <text x="302" y="508" font-size="15" font-weight="600" fill="#1c1a17">Transakcija</text>
+  <text x="302" y="533" font-size="12.5" font-family="Consolas, Menlo, monospace" fill="#6b645c">cena</text>
+  <text x="302" y="553" font-size="12.5" font-family="Consolas, Menlo, monospace" fill="#6b645c">datum_cas</text>
+  <text x="302" y="573" font-size="12.5" font-family="Consolas, Menlo, monospace" fill="#6b645c">status (Uspesna / Preklicana)</text>
+</svg>
