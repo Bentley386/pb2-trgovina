@@ -20,6 +20,32 @@ Django aplikacija za oglasnik (kupim/prodajam), narejena pri predmetu Podatkovne
 - **Transakcija**: zabeleži sklenjen posel za oglas – `stranka` (tisti, ki se je na
   oglas odzval), cena, datum in `status` (Uspešna / Preklicana)
 
+### Tabele v bazi
+
+Modeli so trije, tabel pa je pet: vsaka povezava več na več potrebuje svojo **vmesno
+tabelo**, ki jo Django ustvari sam in je v `models.py` ni videti.
+
+| Tabela | Od kod | Kaj hrani |
+|---|---|---|
+| `trgovina_app_kategorija` | model `Kategorija` | naziv kategorije |
+| `trgovina_app_oglas` | model `Oglas` | naslov, opis, cena, tip, datum, ogledi, aktiven, lastnik |
+| `trgovina_app_transakcija` | model `Transakcija` | oglas, stranka, cena, datum, status |
+| `trgovina_app_oglas_kategorije` | vmesna tabela | pare oglas – kategorija |
+| `trgovina_app_oglas_priljubljen_pri` | vmesna tabela | pare oglas – uporabnik |
+
+Poleg teh so v bazi še Djangove tabele (`auth_user`, `auth_permission`,
+`django_migrations` …), ki jih nismo pisali sami.
+
+### Povezave med tabelami
+
+| Povezava | Vrsta | Kako je izvedena |
+|---|---|---|
+| uporabnik – oglas | 1 : N | `ForeignKey` v `Oglas.lastnik`; en uporabnik ima več oglasov |
+| oglas – kategorija | M : N | `ManyToManyField`, prek vmesne tabele |
+| oglas – uporabnik (všečki) | M : N | `ManyToManyField` `priljubljen_pri`, prek vmesne tabele |
+| oglas – transakcija | 1 : N, a največ ena uspešna | `ForeignKey` + pogojni `UniqueConstraint` |
+| uporabnik – transakcija | 1 : N | `ForeignKey` v `Transakcija.stranka` |
+
 ### Omejitve v bazi
 
 - cena oglasa in cena transakcije ne moreta biti negativni (`CheckConstraint`),
@@ -96,6 +122,8 @@ ostanejo; demo uporabniki `ana`, `bor`, `cene`, `dora` imajo geslo `geslo1234`.
 - oglasa s sklenjenim poslom ni mogoče urejati; edina pot nazaj je preklic transakcije
 - označevanje oglasov kot priljubljenih ("Všeč mi je") in pregled seznama "Moji priljubljeni"
 - pregled lastnih objavljenih oglasov ("Moji oglasi"), razvrščenih po statusu
+- štetje ogledov oglasa z izrazom `F()` (en sam stavek SQL, zato brez `transaction.atomic`);
+  ogled se ne šteje, kadar oglas odpre lastnik ali skrbnik, da števec meri zanimanje kupcev
 - pregled vseh svojih transakcij ("Zgodovina transakcij"), z vidnim nasprotnim udeležencem
 - registracija in prijava uporabnikov
 
@@ -107,6 +135,7 @@ Uporabljene so Djangove pravice, ki jih vsak model dobi samodejno (`add`, `chang
 - `view_transakcija` – v Zgodovini transakcij lahko preklopi med svojimi in
   transakcijami vseh uporabnikov
 - `change_oglas` in `delete_oglas` – lahko ureja in briše tudi tuje oglase
+- število ogledov oglasa je izpisano samo skrbniku (`user.is_staff` v predlogi)
 
 Navaden uporabnik sme urejati in brisati samo svoje oglase, preklicati pa samo
 transakcijo, v kateri je udeležen. Pravic za dodajanje oglasa namenoma **ni**: oglas

@@ -30,7 +30,11 @@
     <ul>
         <li>Cena: {{ oglas.cena }} €</li>
         <li>Lastnik: {{ oglas.lastnik }}</li>
-        <li>Objavljeno: {{ oglas.datum_cas }}</li>
+        <li>Objavljeno: {{ oglas.datum_cas|date:"j. n. Y, H:i" }}</li>
+        {# Stevilo ogledov je namenjeno spremljanju, zato ga vidi samo skrbnik. #}
+        {% if user.is_staff %}
+        <li>Ogledi: {{ oglas.ogledi }}</li>
+        {% endif %}
         {% if oglas.kategorije.all %}
         <li>Kategorije:
             {% for kategorija in oglas.kategorije.all %}

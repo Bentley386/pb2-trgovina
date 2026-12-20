@@ -30,8 +30,13 @@ def index(request):
 
 def oglas_podrobnosti(request, oglas_id):
     oglas = get_object_or_404(Oglas, id=oglas_id)
-    Oglas.objects.filter(id=oglas_id).update(ogledi=F('ogledi') + 1)
-    oglas.refresh_from_db()
+
+    # Ogled šteje samo, kadar oglas odpre nekdo drug: lastnikovo in skrbnikovo
+    # brskanje ni zanimanje kupca. F() prebere in poveča vrednost v enem samem
+    # stavku SQL, zato tu ni potrebe po transaction.atomic.
+    if request.user != oglas.lastnik and not request.user.is_staff:
+        Oglas.objects.filter(id=oglas_id).update(ogledi=F('ogledi') + 1)
+        oglas.refresh_from_db()
     kontekst = {'oglas': oglas, 'priljubljeni': priljubljeni_ids(request.user)}
     return render(request, 'trgovina_app/oglas_podrobnosti.html', kontekst)
 
